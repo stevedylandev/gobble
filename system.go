@@ -73,26 +73,35 @@ func GetDistro() Row {
 }
 
 func GetMachine() Row {
-	var machine string
-	brandFile, err := os.ReadFile("/sys/class/dmi/id/sys_vendor")
+	vendorBytes, err := os.ReadFile("/sys/class/dmi/id/sys_vendor")
 	if err != nil {
 		if debug {
-			fmt.Println("Problem fetching machine /sys/class/dmi/id/sys_vendor:", err)
+			fmt.Println("Problem fetching machine /sys/class/dmi/id/sys_vendor", err)
 		}
-		machine = "Unknown"
+		return Row{Key: "Machine", Value: "Unknown"}
 	}
-	productFile, err := os.ReadFile("/sys/class/dmi/id/product_name")
+	vendor := strings.TrimSpace(string(vendorBytes))
+
+	nameFile := "/sys/class/dmi/id/product_name"
+	if strings.EqualFold(vendor, "LENOVO"){
+		nameFile = "/sys/class/dmi/id/product_version"
+	}
+
+	productBytes, err := os.ReadFile(nameFile)
 	if err != nil {
 		if debug {
-			fmt.Println("Problem fetching machine /sys/class/dmi/id/product_name:", err)
+			fmt.Printf("Problem fetching machine %s: %v\n", nameFile, err)
 		}
-		machine = "Unknown"
+		return Row{Key: "Machine", Value: "Unknown"}
+	}
+	product := strings.TrimSpace(string(productBytes))
+
+	brand := vendor
+	if strings.EqualFold(brand, "LENOVO"){
+		brand = "Lenovo"
 	}
 
-	brand := strings.TrimSpace(string(brandFile))
-	product := strings.TrimSpace(string(productFile))
-
-	machine = fmt.Sprintf("%s %s", brand, product)
+	machine := fmt.Sprintf("%s %s", brand, product)
 	return Row{Key: "Machine", Value: machine}
 }
 
