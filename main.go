@@ -22,6 +22,7 @@ func main() {
 		GetCpu(),
 		GetMemory(),
 		GetUptime(),
+		GetBattery(),
 	}
 	PrintRows(rows)
 	PrintPalette()

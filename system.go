@@ -251,3 +251,18 @@ func GetUptime() Row {
 	}
 	return Row{Key: "Uptime", Value: uptime}
 }
+
+func GetBattery() Row {
+	var currentCharge string
+	
+	batteryCapacityFile, err := os.ReadFile("/sys/class/power_supply/BAT0/capacity")
+	if err != nil {
+		if debug {
+			fmt.Println("Problem fetching batttery capacity: /sys/class/power_supply/BAT0/capacity", err)
+		}
+		currentCharge = "Unknown"
+	}
+	currentCharge = strings.TrimSpace(string(batteryCapacityFile))
+	
+	return Row{Key: "Battery", Value: currentCharge + "%"}
+}
