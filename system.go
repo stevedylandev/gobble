@@ -270,6 +270,7 @@ func GetBattery() Row {
 			fmt.Println("Problem fetching batttery capacity: /sys/class/power_supply/BAT0/capacity", err)
 		}
 		currentCharge = "Unknown"
+		return Row{Key: "Battery", Value: currentCharge}
 	}
 	currentCharge = strings.TrimSpace(string(batteryCapacityFile)) + "%"
 	
