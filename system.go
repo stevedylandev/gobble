@@ -262,7 +262,7 @@ func GetBattery() Row {
 		}
 		currentCharge = "Unknown"
 	}
-	currentCharge = strings.TrimSpace(string(batteryCapacityFile))
+	currentCharge = strings.TrimSpace(string(batteryCapacityFile)) + "%"
 	
-	return Row{Key: "Battery", Value: currentCharge + "%"}
+	return Row{Key: "Battery", Value: currentCharge}
 }
